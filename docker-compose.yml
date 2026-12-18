@@ -1,0 +1,45 @@
+services:
+  api:
+    build: ./server
+    environment:
+      - APP_NAME=Finance Analyzer
+      - ENV=production
+      - SECRET_KEY=${SECRET_KEY:?set SECRET_KEY in your environment}
+      - DATABASE_URL=postgresql://fa:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/finance_analyzer
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173}
+      - RATE_LIMIT_PER_MINUTE=120
+      - MAX_UPLOAD_MB=50
+      - AUTO_SEED=${AUTO_SEED:-false}
+      - LOG_LEVEL=INFO
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  web:
+    build: ./client
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=fa
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      - POSTGRES_DB=finance_analyzer
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fa -d finance_analyzer"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:

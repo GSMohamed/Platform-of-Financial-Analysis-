@@ -1,0 +1,135 @@
+import { create } from 'zustand'
+
+export type Lang = 'ar' | 'en'
+
+interface I18nState {
+  lang: Lang
+  setLang: (lang: Lang) => void
+}
+
+export const useI18n = create<I18nState>((set) => ({
+  lang: 'ar',
+  setLang: (lang) => {
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+    document.documentElement.lang = lang
+    set({ lang })
+  },
+}))
+
+type Dict = Record<string, { ar: string; en: string }>
+
+const dict: Dict = {
+  appName: { ar: 'محلل المالية', en: 'Finance Analyzer' },
+  appTagline: { ar: 'منصة التحليل المالي بالأدوار', en: 'Role-based financial analysis platform' },
+  login: { ar: 'تسجيل الدخول', en: 'Sign in' },
+  loginTitle: { ar: 'الدخول إلى منصة التحليل المالي', en: 'Sign in to Finance Analyzer' },
+  email: { ar: 'البريد الإلكتروني', en: 'Email' },
+  password: { ar: 'كلمة المرور', en: 'Password' },
+  logout: { ar: 'خروج', en: 'Sign out' },
+  demoAccounts: { ar: 'حسابات تجريبية: manager / analyst / employee @demo.com — كلمة المرور Demo@1234', en: 'Demo accounts: manager / analyst / employee @demo.com — password Demo@1234' },
+  dashboard: { ar: 'لوحة التحكم', en: 'Dashboard' },
+  executive: { ar: 'اللوحة التنفيذية', en: 'Executive Dashboard' },
+  dataLab: { ar: 'مختبر البيانات', en: 'Data Lab' },
+  analysisPaths: { ar: 'مسارات التحليل', en: 'Analysis Paths' },
+  chartStudio: { ar: 'استوديو الرسوم', en: 'Chart Studio' },
+  tableEditor: { ar: 'محرر الجداول', en: 'Table Editor' },
+  financials: { ar: 'القوائم المالية', en: 'Financial Statements' },
+  reports: { ar: 'التقارير', en: 'Reports' },
+  users: { ar: 'المستخدمون', en: 'Users' },
+  auditLog: { ar: 'سجل التدقيق', en: 'Audit Log' },
+  myWorkspace: { ar: 'مساحتي', en: 'My Workspace' },
+  profile: { ar: 'الملف الشخصي', en: 'Profile' },
+  manager: { ar: 'مدير', en: 'Manager' },
+  analyst: { ar: 'محلل بيانات', en: 'Data Analyst' },
+  employee: { ar: 'موظف', en: 'Employee' },
+  upload: { ar: 'رفع ملف', en: 'Upload file' },
+  uploadHint: { ar: 'اسحب ملف CSV / XLSX هنا أو اضغط للاختيار', en: 'Drag a CSV / XLSX file here, or click to browse' },
+  datasets: { ar: 'مجموعات البيانات', en: 'Datasets' },
+  rows: { ar: 'صفوف', en: 'rows' },
+  clean: { ar: 'تنظيف تلقائي', en: 'Auto-clean' },
+  profileCols: { ar: 'إحصاءات الأعمدة', en: 'Column statistics' },
+  run: { ar: 'تشغيل', en: 'Run' },
+  running: { ar: 'جارٍ التشغيل…', en: 'Running…' },
+  save: { ar: 'حفظ', en: 'Save' },
+  saving: { ar: 'جارٍ الحفظ…', en: 'Saving…' },
+  saved: { ar: 'تم الحفظ', en: 'Saved' },
+  delete: { ar: 'حذف', en: 'Delete' },
+  cancel: { ar: 'إلغاء', en: 'Cancel' },
+  addRow: { ar: 'إضافة صف', en: 'Add row' },
+  addSection: { ar: 'إضافة قسم', en: 'Add section' },
+  title: { ar: 'العنوان', en: 'Title' },
+  description: { ar: 'الوصف', en: 'Description' },
+  chartType: { ar: 'نوع الرسم', en: 'Chart type' },
+  xAxis: { ar: 'المحور السيني', en: 'X axis' },
+  yColumns: { ar: 'أعمدة القيم', en: 'Value columns' },
+  aggregation: { ar: 'التجميع', en: 'Aggregation' },
+  category: { ar: 'الفئة', en: 'Category' },
+  allCategories: { ar: 'كل الفئات', en: 'All categories' },
+  livePreview: { ar: 'معاينة حية', en: 'Live preview' },
+  myCharts: { ar: 'رسومي المحفوظة', en: 'Saved charts' },
+  kpis: { ar: 'المؤشرات', en: 'KPIs' },
+  incomeStatement: { ar: 'الأرباح والخسائر', en: 'Income Statement' },
+  balanceSheet: { ar: 'الميزانية العمومية', en: 'Balance Sheet' },
+  cashFlow: { ar: 'التدفقات النقدية', en: 'Cash Flow' },
+  variance: { ar: 'الموازنة vs الفعلي', en: 'Budget vs Actual' },
+  forecast: { ar: 'التنبؤ المالي', en: 'Forecast' },
+  balanced: { ar: 'متوازنة', en: 'Balanced' },
+  notBalanced: { ar: 'غير متوازنة', en: 'Out of balance' },
+  favorable: { ar: 'ملائم', en: 'Favorable' },
+  unfavorable: { ar: 'غير ملائم', en: 'Unfavorable' },
+  neutral: { ar: 'متعادل', en: 'Neutral' },
+  revenue: { ar: 'الإيرادات', en: 'Revenue' },
+  expenses: { ar: 'المصروفات', en: 'Expenses' },
+  netProfit: { ar: 'صافي الربح', en: 'Net profit' },
+  grossMargin: { ar: 'الهامش الإجمالي', en: 'Gross margin' },
+  roi: { ar: 'العائد على الاستثمار', en: 'ROI' },
+  currentRatio: { ar: 'نسبة التداول', en: 'Current ratio' },
+  quickRatio: { ar: 'النسبة السريعة', en: 'Quick ratio' },
+  runway: { ar: 'مدة النقد (شهور)', en: 'Cash runway (months)' },
+  periods: { ar: 'الفترات القادمة', en: 'Next periods' },
+  method: { ar: 'الطريقة', en: 'Method' },
+  linear: { ar: 'انحدار خطي', en: 'Linear' },
+  movingAverage: { ar: 'متوسط متحرك', en: 'Moving average' },
+  steps: { ar: 'الخطوات', en: 'Steps' },
+  result: { ar: 'النتيجة', en: 'Result' },
+  history: { ar: 'التاريخ', en: 'History' },
+  noData: { ar: 'لا توجد بيانات بعد', en: 'No data yet' },
+  loading: { ar: 'جارٍ التحميل…', en: 'Loading…' },
+  errorOccurred: { ar: 'حدث خطأ', en: 'Something went wrong' },
+  welcomeBack: { ar: 'أهلًا بك', en: 'Welcome back' },
+  roleHintManager: { ar: 'لديك صلاحيات كاملة: لوحة تنفيذية، قوائم مالية، إدارة المستخدمين وسجل التدقيق', en: 'Full access: executive dashboard, statements, users and audit' },
+  roleHintAnalyst: { ar: 'مساحة العمل الكاملة: مختبر بيانات، مسارات تحليل، استوديو الرسوم، تقارير', en: 'Full workspace: data lab, analysis paths, chart studio, reports' },
+  roleHintEmployee: { ar: 'إدخال بياناتك وعرض مؤشراتك الأساسية', en: 'Enter your data and view your own KPIs' },
+  newReport: { ar: 'تقرير جديد', en: 'New report' },
+  sections: { ar: 'الأقسام', en: 'Sections' },
+  print: { ar: 'طباعة / PDF', en: 'Print / PDF' },
+  fullName: { ar: 'الاسم الكامل', en: 'Full name' },
+  role: { ar: 'الدور', en: 'Role' },
+  active: { ar: 'نشط', en: 'Active' },
+  inactive: { ar: 'معطل', en: 'Disabled' },
+  add: { ar: 'إضافة', en: 'Add' },
+  oldPassword: { ar: 'كلمة المرور الحالية', en: 'Current password' },
+  newPassword: { ar: 'كلمة المرور الجديدة', en: 'New password' },
+  changePassword: { ar: 'تغيير كلمة المرور', en: 'Change password' },
+  language: { ar: 'English', en: 'العربية' },
+  budget: { ar: 'الموازنة', en: 'Budget' },
+  actual: { ar: 'الفعلي', en: 'Actual' },
+  difference: { ar: 'الانحراف', en: 'Variance' },
+  status: { ar: 'الحالة', en: 'Status' },
+  line: { ar: 'البند', en: 'Line' },
+  amount: { ar: 'المبلغ', en: 'Amount' },
+  total: { ar: 'الإجمالي', en: 'Total' },
+  search: { ar: 'بحث…', en: 'Search…' },
+  ownerOnly: { ar: 'أنت ترى بياناتك فقط', en: 'You only see your own data' },
+  editableTableHint: { ar: 'اضغط أي خلية للتعديل، أضف/احذف صفوف، ثم احفظ', en: 'Click any cell to edit, add/remove rows, then save' },
+  dirty: { ar: 'تغييرات غير محفوظة', en: 'Unsaved changes' },
+  uploadSuccess: { ar: 'تم رفع الملف بنجاح', en: 'File uploaded successfully' },
+  cleaningReport: { ar: 'تقرير التنظيف', en: 'Cleaning report' },
+  rulesApplied: { ar: 'قاعدة مطبقة', en: 'rule(s) applied' },
+}
+
+export function t(key: string, lang: Lang): string {
+  const entry = dict[key]
+  if (!entry) return key
+  return entry[lang]
+}
