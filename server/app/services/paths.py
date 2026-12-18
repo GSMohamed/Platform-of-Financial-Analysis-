@@ -14,6 +14,7 @@ from app.services import cleaning as cleaning_svc
 from app.services import financial_metrics as kpi_svc
 from app.services import forecasting as forecast_svc
 from app.services import profiling as profile_svc
+from app.services import scenarios as scenario_svc
 from app.services import statements as stmt_svc
 from app.services import variance as variance_svc
 
@@ -37,11 +38,17 @@ PATH_DEFINITIONS: list[PathDefinition] = [
         steps=["Validate budget & actual columns", "Compute variances", "Rank by impact"],
     ),
     PathDefinition(
-        key="forecast",
-        label="Financial Forecast",
-        description="Project a monthly financial series forward using a linear trend or moving average.",
-        steps=["Validate date & value columns", "Aggregate monthly", "Forecast forward"],
-    ),
+    key="forecast",
+    label="Financial Forecast",
+    description="Project a monthly financial series forward using a linear trend, Holt smoothing or moving average.",
+    steps=["Validate date & value columns", "Aggregate monthly", "Forecast forward"],
+),
+PathDefinition(
+    key="what_if",
+    label="What-if Scenario Analysis",
+    description="Recompute the P&L and KPI chain under percentage or absolute changes to revenue, cogs, opex and taxes, with a per-lever bridge.",
+    steps=["Validate financial columns", "Apply assumptions", "Recompute P&L chain"],
+),
 ]
 
 
@@ -133,5 +140,20 @@ def run_path(path_type: str, rows: list[dict], params: dict) -> tuple[list[dict]
         done("Aggregate monthly", f"{len(forecast['history'])} monthly points", {"history": forecast["history"]})
         done("Forecast forward", f"Projected {forecast['next_periods']} periods ({forecast['method']})", forecast)
         return steps, {"forecast": forecast}
+
+    if path_type == "what_if":
+        pct = {k: float(v) for k, v in (params.get("pct") or {}).items()}
+        abs_delta = {k: float(v) for k, v in (params.get("abs_delta") or {}).items()}
+        sums = kpi_svc.category_sums(rows)
+        if not sums:
+            step_err = {"step": "Validate financial columns", "status": "error",
+                        "summary": "Scenario analysis needs a ledger dataset ('category' + 'actual/amount').", "output": {}}
+            return steps + [step_err], {}
+        done("Validate financial columns", f"Baseline from {len(sums)} categories")
+        scenario = scenario_svc.run_scenario(rows, pct, abs_delta)
+        done("Apply assumptions", "Levers: " + (", ".join(scenario["assumptions"]["pct"].keys()) or "none"), scenario["assumptions"])
+        done("Recompute P&L chain", f"Net profit {scenario['baseline']['net_profit']} -> {scenario['scenario']['net_profit']}",
+             {"impact": scenario["impact"], "bridge": scenario["bridge"]})
+        return steps, {"scenario": scenario}
 
     return [], {}

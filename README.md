@@ -1,7 +1,7 @@
 # Finance Analyzer — محلل المالية
-**منصة تحليل مالي متخصصة قائمة على الأدوار — جاهزة للإنتاج**
+**منصة تحليل مالي متخصصة قائمة على الأدوار — جاهزة للإنتاج · v1.1**
 
-Role-based financial analysis platform: upload ledger data, auto-clean it, compute financial statements & KPIs, analyze budget variance, forecast, build charts in an interactive studio, edit data tables in place, and compose reports — all with three permission-aware experiences.
+Role-based financial analysis platform: upload ledger data, auto-clean it, compute financial statements & KPIs (incl. DuPont ROE/ROA), analyze budget variance, forecast (linear / Holt / moving average), run what-if scenarios with a net-profit bridge, build charts in an interactive studio, edit data tables in place, and compose reports with CSV export — all with three permission-aware experiences.
 
 ---
 
@@ -12,23 +12,26 @@ Role-based financial analysis platform: upload ledger data, auto-clean it, compu
 | لوحة تنفيذية + KPIs | ✅ | ✅ | مؤشراته فقط |
 | قوائم مالية (P&L / BS / CF) | ✅ | ✅ | — |
 | الموازنة vs الفعلي + الانحرافات | ✅ | ✅ | — |
-| التنبؤ المالي | ✅ | ✅ | — |
+| التنبؤ المالي (خطي / هولت / متوسط) | ✅ | ✅ | — |
+| سيناريوهات ماذا لو (What-if) | ✅ | ✅ | — |
 | مختبر البيانات (رفع + تنظيف + إحصاءات) | ✅ | ✅ | — |
-| مسارات التحليل الموجهة | ✅ | ✅ | — |
+| مسارات التحليل الموجهة (5) | ✅ | ✅ | — |
 | استوديو الرسوم (محرر تفاعلي) | ✅ | ✅ | — |
 | الجداول القابلة للتعديل | ✅ | ✅ | ✅ (بياناته) |
-| التقارير والتصدير | ✅ | ✅ | — |
+| التقارير والتصدير (CSV) | ✅ | ✅ | — |
 | إدارة المستخدمين + سجل التدقيق | ✅ | — | — |
 
 ## الميزات | Features
 
 - **Data Lab** — رفع CSV/XLSX، تنظيف تلقائي بقواعد مطبقة (مثلًا: إزالة التكرار، توحيد الأنواع، معالجة الفراغات) مع تقرير قرارات كامل، وإحصاءات لكل عمود.
-- **Analysis Paths** — 4 مسارات موجهة: مختبر البيانات ← القوائم المالية ← انحرافات الموازنة ← التنبؤ؛ كل خطوة تُسجَّل مع نتائجها.
-- **Financial engine** — P&L، ميزانية عمومية متحققة التوازن، تدفقات نقدية، مؤشرات (هوامش، ROI، نسب سيولة، مدة النقد) + تحليل انحرافات بموقفِع ملائم/غير ملائم + تنبؤ خطي/متحرك.
+- **Analysis Paths** — 5 مسارات موجهة: مختبر البيانات ← القوائم المالية ← انحرافات الموازنة ← التنبؤ ← **سيناريوهات ماذا لو**؛ كل خطوة تُسجَّل مع نتائجها.
+- **Financial engine** — P&L، ميزانية عمومية متحققة التوازن، تدفقات نقدية، مؤشرات (هوامش، ROI، نسب سيولة، مدة النقد) + **نسب DuPont (ROE/ROA، دوران الأصول، مضاعف الملكية) ورأس المال العامل ونسب الدين** + تحليل انحرافات بمنهجية ملائم/غير ملائم + تنبؤ خطي/**هولت**/متوسط متحرك.
+- **What-if scenarios** — عدّل الإيرادات/التكاليف/الضرائب نسبةً مئوية، وشاهد فورًا الأثر على صافي الربح مع جسر كل رافعة (waterfall) ومقارنة KPIs قبل/بعد.
+- **CSV export** — تصدير الانحرافات والتنبؤات وجسور السيناريوهات بضغطة زر (UTF-8 BOM — يفتح العربية في Excel سليمة).
 - **Chart Studio** — محرر رسوم كامل (line/bar/area/pie/scatter، محاور، سلاسل متعددة، تجميع، فلتر فئة، ألوان، تكديس) بمعاينة حية وحفظ/تحديث.
 - **Table Editor** — جدول بيانات قابل للتعديل خلية-خلية مع إضافة/حذف صفوف وحفظ مباشر.
 - **Reports** — باني تقارير بأقسام ونصوص ورسوم مرفقة + عرض جاهز للطباعة/PDF.
-- **Production hardening** — JWT + bcrypt، RBAC على كل endpoint، rate limiting، تحقق Pydantic، سجل تدقيق، معالجة أخطاء موحدة، 22 اختبار pytest، CI على GitHub Actions، Docker Compose (API + Web + PostgreSQL).
+- **Production hardening** — JWT + bcrypt، RBAC على كل endpoint، rate limiting، تحقق Pydantic، سجل تدقيق، معالجة أخطاء موحدة، 27 اختبار pytest، CI على GitHub Actions، Docker Compose (API + Web + PostgreSQL).
 
 ## التشغيل السريع | Quick start (development)
 

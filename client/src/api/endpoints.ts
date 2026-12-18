@@ -12,6 +12,7 @@ import type {
   PathDefinition,
   ProfileReport,
   Report,
+  ScenarioResponse,
   StatementsResponse,
   TokenResponse,
   UserAdminRow,
@@ -156,11 +157,25 @@ export interface ForecastPayload {
   value_column: string
   category?: string
   periods?: number
-  method?: 'linear' | 'moving_average'
+  method?: 'linear' | 'holt' | 'moving_average'
 }
 
 export async function forecastFinancials(payload: ForecastPayload): Promise<ForecastResponse> {
   const { data } = await api.post<ForecastResponse>('/financial/forecast', payload)
+  return data
+}
+
+// ---------- what-if scenarios ----------
+export async function runScenario(
+  datasetId: number,
+  pct: Record<string, number>,
+  absDelta: Record<string, number> = {},
+): Promise<ScenarioResponse> {
+  const { data } = await api.post<ScenarioResponse>('/financial/scenarios', {
+    dataset_id: datasetId,
+    pct,
+    abs_delta: absDelta,
+  })
   return data
 }
 

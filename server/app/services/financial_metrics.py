@@ -73,7 +73,11 @@ def category_sums(rows: list[dict]) -> dict[str, float]:
 
 
 def compute_kpis(rows: list[dict], mapping: dict[str, str] | None = None) -> tuple[dict, str]:
-    """Return (metrics, source). source is 'mapping' when an explicit column mapping is used."""
+    """Return (metrics, source). source is 'mapping' when an explicit column mapping is used.
+
+    When non_current_asset / equity sums are present (balance-sheet dataset), the
+    DuPont block (ROA, ROE, equity multiplier) and working capital / debt ratios
+    are derived in addition to the standard P&L metrics."""
     def r2(x) -> float | None:
         return round(x, 2) if x is not None else None
 
@@ -105,14 +109,37 @@ def compute_kpis(rows: list[dict], mapping: dict[str, str] | None = None) -> tup
         return {m: None for m in _METRIC_KEYS}, "category"
 
     current_assets = sums.get("cash", 0.0) + sums.get("inventory", 0.0) + sums.get("current_asset", 0.0)
-    return _derive_metrics(
+    metrics = _derive_metrics(
         revenue=sums.get("revenue"), cogs=sums.get("cogs"), opex=sums.get("opex"),
         other_income=sums.get("other_income", 0.0), taxes=sums.get("tax", 0.0),
         cash=sums.get("cash"), current_assets=current_assets if current_assets else None,
         inventory=sums.get("inventory", 0.0),
         current_liabilities=sums.get("current_liability"),
         investment=sums.get("cash", 0.0) + sums.get("inventory", 0.0) + sums.get("current_asset", 0.0) + sums.get("non_current_asset", 0.0),
-    ), "category"
+    )
+
+    # --- Balance-sheet aware ratios (DuPont + working capital + debt) ---
+    assets = current_assets + sums.get("non_current_asset", 0.0)
+    equity = sums.get("equity", 0.0)
+    non_current_liability = sums.get("non_current_liability", 0.0)
+    if metrics.get("revenue") and assets:
+        metrics["asset_turnover"] = round(metrics["revenue"] / assets, 2)
+    if metrics.get("net_profit") is not None and assets:
+        metrics["roa_pct"] = round(metrics["net_profit"] / assets * 100, 2)
+    if metrics.get("net_profit") is not None and equity:
+        metrics["roe_pct"] = round(metrics["net_profit"] / equity * 100, 2)
+        if metrics.get("net_margin_pct") is not None and metrics.get("asset_turnover"):
+            # DuPont: ROE = net margin * asset turnover * equity multiplier
+            equity_multiplier = assets / equity if equity else None
+            if equity_multiplier:
+                metrics["equity_multiplier"] = round(equity_multiplier, 2)
+    total_liabilities = sums.get("current_liability", 0.0) + non_current_liability
+    if total_liabilities and (total_liabilities + equity):
+        metrics["debt_to_assets"] = round(total_liabilities / (total_liabilities + equity), 2)
+    if current_assets and sums.get("current_liability"):
+        working_capital = current_assets - sums.get("current_liability", 0.0)
+        metrics["working_capital"] = round(working_capital, 2)
+    return metrics, "category"
 
 
 _METRIC_KEYS = (
@@ -120,6 +147,8 @@ _METRIC_KEYS = (
     "gross_profit", "operating_profit", "net_profit",
     "gross_margin_pct", "operating_margin_pct", "net_margin_pct", "roi_pct",
     "current_ratio", "quick_ratio", "cash_runway_months",
+    "asset_turnover", "roa_pct", "roe_pct", "equity_multiplier",
+    "debt_to_assets", "working_capital",
 )
 
 

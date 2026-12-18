@@ -10,6 +10,8 @@ from app.schemas.financial import (
     ForecastResponse,
     KpiRequest,
     KpiResponse,
+    ScenarioRequest,
+    ScenarioResponse,
     StatementRequest,
     StatementResponse,
     VarianceRequest,
@@ -17,6 +19,7 @@ from app.schemas.financial import (
 )
 from app.services import forecasting as forecast_svc
 from app.services import financial_metrics as kpi_svc
+from app.services import scenarios as scenario_svc
 from app.services import statements as stmt_svc
 from app.services import variance as variance_svc
 
@@ -99,3 +102,18 @@ def forecast(body: ForecastRequest, db: Session = Depends(get_db), user: User = 
     if not out:
         raise AppError(400, "not_forecastable", f"Could not build a monthly series from '{body.date_column}' + '{body.value_column}'.")
     return ForecastResponse(**out)
+
+
+@router.post("/scenarios", response_model=ScenarioResponse)
+def run_whatif(body: ScenarioRequest, db: Session = Depends(get_db), user: User = Depends(require_analyst)):
+    """What-if analysis: recompute KPIs under pct/abs changes to revenue, cogs,
+    opex, other_income, tax. Returns baseline vs scenario + per-lever bridge."""
+    rows = _dataset_rows(db, body.dataset_id, user)
+    out = scenario_svc.run_scenario(rows, body.pct, body.abs_delta)
+    if not out:
+        raise AppError(
+            400,
+            "not_financial",
+            "Dataset is not financial ledger format: it needs 'category' + 'actual/amount' columns.",
+        )
+    return ScenarioResponse(**out)

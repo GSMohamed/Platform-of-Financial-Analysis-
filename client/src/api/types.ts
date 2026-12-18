@@ -171,6 +171,21 @@ export interface ForecastResponse {
   next_periods: number
 }
 
+export interface ScenarioBridgeItem {
+  lever: string
+  change_pct: number
+  change_abs: number
+  net_profit_effect: number
+}
+
+export interface ScenarioResponse {
+  baseline: Record<string, number | null>
+  scenario: Record<string, number | null>
+  impact: Record<string, number | null>
+  bridge: ScenarioBridgeItem[]
+  assumptions: { pct: Record<string, number>; abs: Record<string, number> }
+}
+
 export interface ReportSection {
   heading: string
   body: string

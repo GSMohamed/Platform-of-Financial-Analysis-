@@ -55,7 +55,7 @@ class ForecastRequest(BaseModel):
     value_column: str
     category: str | None = None  # optional category filter (e.g. "revenue")
     periods: int = Field(default=6, ge=1, le=24)
-    method: Literal["linear", "moving_average"] = "linear"
+    method: Literal["linear", "holt", "moving_average"] = "linear"
 
 
 class ForecastResponse(BaseModel):
@@ -63,3 +63,19 @@ class ForecastResponse(BaseModel):
     forecast: list[dict]
     method: str
     next_periods: int
+
+
+class ScenarioRequest(BaseModel):
+    dataset_id: int
+    # percentage changes per lever, e.g. {"revenue": 10, "opex": -5}
+    pct: dict[str, float] = Field(default_factory=dict)
+    # absolute changes per lever, e.g. {"revenue": 5000}
+    abs_delta: dict[str, float] = Field(default_factory=dict)
+
+
+class ScenarioResponse(BaseModel):
+    baseline: dict
+    scenario: dict
+    impact: dict
+    bridge: list[dict]
+    assumptions: dict

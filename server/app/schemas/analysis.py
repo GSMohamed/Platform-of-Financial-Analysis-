@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-PathType = Literal["data_lab", "financial_statements", "budget_variance", "forecast"]
+PathType = Literal["data_lab", "financial_statements", "budget_variance", "forecast", "what_if"]
 
 
 class RunAnalysisRequest(BaseModel):
